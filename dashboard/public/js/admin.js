@@ -581,12 +581,12 @@
           </div>
           <div class="field">
             <label for="cbModel">Gemini Model</label>
-            <input type="text" id="cbModel" name="model" value="${esc(c.model || 'gemini-2.5-flash')}" list="geminiModels" required>
+            <input type="text" id="cbModel" name="model" value="${esc(c.model || 'gemini-3.5-flash-lite')}" list="geminiModels" required>
             <datalist id="geminiModels">
+              <option value="gemini-3.5-flash-lite">
               <option value="gemini-2.5-flash">
               <option value="gemini-2.5-pro">
               <option value="gemini-2.0-flash">
-              <option value="gemini-1.5-flash">
             </datalist>
           </div>
           <div class="field full">

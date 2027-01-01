@@ -213,7 +213,7 @@ const chatbotSettingsSchema = z.object({
   is_enabled: z.boolean().optional().default(true),
   bot_name: z.string().trim().min(1).max(60).optional().default('Portfolio Assistant'),
   welcome_message: z.string().trim().max(500).optional().default(''),
-  model: z.string().trim().min(3).max(80).optional().default('gemini-2.5-flash'),
+  model: z.string().trim().min(3).max(80).optional().default('gemini-3.5-flash-lite'),
   system_instructions: z.string().trim().max(3000).optional().default(''),
   suggested_questions: lineArray,
   api_key: z.string().trim().max(300).optional(),

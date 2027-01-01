@@ -160,7 +160,7 @@ async function askPortfolioChatbot({ message, history = [], sessionId = '' }) {
 
   const model = ALLOWED_MODEL_REGEX.test(botSettings.model || '')
     ? botSettings.model
-    : 'gemini-2.5-flash';
+    : 'gemini-3.5-flash-lite';
 
   const portfolioContext = await buildChatbotPortfolioContext();
   if (!portfolioContext.trim()) {

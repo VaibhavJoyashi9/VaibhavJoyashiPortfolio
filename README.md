@@ -21,7 +21,7 @@ A fast, secure, database-driven developer portfolio platform powered by **Node.j
    ADMIN_EMAILS=your-admin-email@example.com
    ENCRYPTION_KEY=generate-a-long-random-hex-secret
    GEMINI_API_KEY=your_gemini_api_key
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    EMAIL_USER=your-email@example.com
    RESEND_API_KEY=your_resend_api_key
    ```

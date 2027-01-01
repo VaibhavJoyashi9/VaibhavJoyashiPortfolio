@@ -15,7 +15,7 @@ const env = {
     .filter(Boolean),
   ENCRYPTION_KEY: (process.env.ENCRYPTION_KEY || '').trim(),
   GEMINI_API_KEY: (process.env.GEMINI_API_KEY || '').trim(),
-  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim(),
+  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
   EMAIL_USER: (process.env.EMAIL_USER || '').trim(),
   RESEND_API_KEY: (process.env.RESEND_API_KEY || '').trim(),
   RESEND_FROM: (process.env.RESEND_FROM || 'Portfolio <onboarding@resend.dev>').trim()

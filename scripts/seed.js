@@ -192,7 +192,7 @@ async function main() {
       bot_name: 'ZOZO',
       welcome_message:
         "Hi! I'm **ZOZO**, Vaibhav's cute AI robot guide. Ask me about his skills, projects, internship experience, education, publication, or how to get in touch!",
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       system_instructions:
         "You are a concise, helpful, professional AI assistant on Vaibhav Joyashi's portfolio website. Answer strictly using the live portfolio data provided in context. Never invent projects, companies, skills, dates, grades, or personal facts. If something is not published in the portfolio context, politely state that the information is not available on the website and invite the visitor to reach out via the contact section.",
       suggested_questions: [

@@ -24,7 +24,7 @@
       return id;
     })();
 
-  let welcomeMessage = 'Hi! Ask me anything about the portfolio.';
+  let welcomeMessage = 'Hi! Ask me anything about Vaibhav, his skills, projects, or experience.';
   let suggestedQuestions = [];
   let history = [];
   let isBusy = false;
@@ -38,28 +38,17 @@
       .replace(/'/g, '&#39;');
   }
 
-  /**
-   * Safe lightweight Markdown renderer (escapes HTML before applying formatting).
-   */
   function renderSafeMarkdown(text) {
     let html = esc(text);
-
-    // Code blocks ```...```
     html = html.replace(/```[\w-]*\n?([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
-    // Inline code `...`
     html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    // Bold **...**
     html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    // Italic *...*
     html = html.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-    // Safe markdown links [label](https://...)
     html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
-    // Paragraphs and unordered lists
     const lines = html.split(/\r?\n/);
     const out = [];
     let inList = false;
-
     for (const line of lines) {
       const trimmed = line.trim();
       const listMatch = trimmed.match(/^[-*]\s+(.*)$/);
@@ -74,13 +63,10 @@
           out.push('</ul>');
           inList = false;
         }
-        if (trimmed) {
-          out.push(`<p>${line}</p>`);
-        }
+        if (trimmed) out.push(`<p>${line}</p>`);
       }
     }
     if (inList) out.push('</ul>');
-
     return out.join('') || '<p></p>';
   }
 
@@ -90,7 +76,7 @@
 
   function appendMessage(role, text, isError = false) {
     const bubble = document.createElement('div');
-    bubble.className = `chat-msg ${role === 'user' ? 'user' : 'bot'}${isError ? ' error' : ''}`;
+    bubble.className = `pcw-msg ${role === 'user' ? 'user' : 'bot'}${isError ? ' error' : ''}`;
     if (role === 'user') {
       bubble.textContent = text;
     } else {
@@ -103,8 +89,8 @@
 
   function appendTyping() {
     const bubble = document.createElement('div');
-    bubble.className = 'chat-msg bot';
-    bubble.innerHTML = '<div class="typing-dots" aria-label="Thinking"><span></span><span></span><span></span></div>';
+    bubble.className = 'pcw-msg bot';
+    bubble.innerHTML = '<div class="pcw-typing" aria-label="Thinking"><span></span><span></span><span></span></div>';
     messagesEl.appendChild(bubble);
     scrollBottom();
     return bubble;
@@ -117,7 +103,7 @@
     }
     suggestionsEl.innerHTML = suggestedQuestions
       .slice(0, 4)
-      .map((q) => `<button type="button" class="chat-suggestion-chip">${esc(q)}</button>`)
+      .map((q) => `<button type="button" class="pcw-chip">${esc(q)}</button>`)
       .join('');
   }
 
@@ -134,9 +120,7 @@
     fab.setAttribute('aria-expanded', String(isOpen));
     fabIconOpen.classList.toggle('hidden', isOpen);
     fabIconClose.classList.toggle('hidden', !isOpen);
-    if (isOpen) {
-      setTimeout(() => input.focus(), 120);
-    }
+    if (isOpen) setTimeout(() => input.focus(), 120);
   }
 
   async function sendMessage(text) {
@@ -146,7 +130,6 @@
     isBusy = true;
     sendBtn.disabled = true;
     input.value = '';
-
     appendMessage('user', message);
     suggestionsEl.innerHTML = '';
     const typingEl = appendTyping();
@@ -169,14 +152,14 @@
         return;
       }
 
-      const reply = json.reply || 'Sorry, no response was returned.';
+      const reply = json.reply || 'No response returned.';
       appendMessage('bot', reply);
       history.push({ role: 'user', text: message });
       history.push({ role: 'model', text: reply });
       if (history.length > 12) history = history.slice(-12);
     } catch {
       typingEl.remove();
-      appendMessage('bot', 'Network error. Please try again in a moment.', true);
+      appendMessage('bot', 'Network error. Please try again shortly.', true);
     } finally {
       isBusy = false;
       sendBtn.disabled = false;
@@ -187,12 +170,10 @@
   fab.addEventListener('click', () => toggleChat());
   closeBtn.addEventListener('click', () => toggleChat(false));
   clearBtn.addEventListener('click', resetChat);
-
   suggestionsEl.addEventListener('click', (e) => {
-    const chip = e.target.closest('.chat-suggestion-chip');
+    const chip = e.target.closest('.pcw-chip');
     if (chip) sendMessage(chip.textContent);
   });
-
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     sendMessage(input.value);
@@ -200,12 +181,12 @@
 
   window.addEventListener('portfolio:loaded', (e) => {
     const cfg = e.detail || {};
-    if (!cfg.is_enabled) {
+    if (cfg && cfg.is_enabled === false) {
       widget.classList.add('hidden');
       return;
     }
-    botNameEl.textContent = cfg.bot_name || 'Portfolio Assistant';
-    welcomeMessage = cfg.welcome_message || welcomeMessage;
+    if (cfg.bot_name) botNameEl.textContent = cfg.bot_name;
+    if (cfg.welcome_message) welcomeMessage = cfg.welcome_message;
     suggestedQuestions = Array.isArray(cfg.suggested_questions) ? cfg.suggested_questions : [];
     widget.classList.remove('hidden');
     resetChat();

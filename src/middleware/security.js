@@ -28,13 +28,20 @@ function buildHelmet() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        scriptSrcAttr: ["'none'"],
+        // Allows the original Home.html scripts (AOS, jQuery, inline nav/init & onclick handlers)
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://unpkg.com',
+          'https://code.jquery.com'
+        ],
+        scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: [
           "'self'",
           "'unsafe-inline'",
           'https://fonts.googleapis.com',
-          'https://cdnjs.cloudflare.com'
+          'https://cdnjs.cloudflare.com',
+          'https://unpkg.com'
         ],
         fontSrc: [
           "'self'",
@@ -62,7 +69,6 @@ function buildCors() {
 
   return cors({
     origin(origin, callback) {
-      // Allow same-origin / server-to-server requests with no Origin header
       if (!origin || !env.isProd || allowed.has(origin)) {
         return callback(null, true);
       }

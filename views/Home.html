@@ -987,38 +987,80 @@
             });
         })();
     </script>
-    <!-- Floating AI Portfolio Chatbot -->
-    <div class="portfolio-chat-widget hidden" id="chatWidget">
-        <button type="button" class="pcw-fab" id="chatFab" aria-label="Open AI Assistant" aria-expanded="false">
-            <i class="fa-solid fa-robot" id="chatFabIconOpen"></i>
-            <i class="fa-solid fa-xmark hidden" id="chatFabIconClose"></i>
-        </button>
-        <div class="pcw-window" role="dialog" aria-label="AI Portfolio Assistant">
-            <div class="pcw-header">
-                <div class="pcw-header-info">
-                    <div class="pcw-avatar"><i class="fa-solid fa-robot"></i></div>
+    <!-- Floating Cute ZOZO Robot AI Assistant -->
+    <div class="zozo-widget" id="chatWidget">
+        <div class="zozo-window" role="dialog" aria-label="Chat with ZOZO AI Assistant">
+            <div class="zozo-header">
+                <div class="zozo-header-info">
+                    <div class="zozo-avatar-sm">
+                        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <line x1="32" y1="7" x2="32" y2="16" stroke="#9AD85D" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="32" cy="6" r="4" fill="#9AD85D" class="zozo-antenna-ball"/>
+                            <rect x="11" y="20" width="42" height="32" rx="14" fill="#232833" stroke="#9AD85D" stroke-width="2.5"/>
+                            <rect x="18" y="27" width="28" height="16" rx="8" fill="#0b0d12"/>
+                            <ellipse cx="26" cy="35" rx="3.5" ry="3.8" fill="#9AD85D" class="zozo-eye"/>
+                            <ellipse cx="38" cy="35" rx="3.5" ry="3.8" fill="#9AD85D" class="zozo-eye"/>
+                            <path d="M27 46 Q32 49.5 37 46" fill="none" stroke="#9AD85D" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                     <div>
-                        <h3 class="pcw-title" id="chatBotName">Portfolio Assistant</h3>
-                        <span class="pcw-status"><span class="pcw-status-dot"></span> AI Portfolio Guide</span>
+                        <h3 class="zozo-title" id="chatBotName">ZOZO</h3>
+                        <span class="zozo-subtitle"><span class="zozo-status-dot"></span> Online • Ask about Vaibhav</span>
                     </div>
                 </div>
-                <div class="pcw-header-actions">
-                    <button type="button" class="pcw-icon-btn" id="chatClearBtn" title="Clear chat" aria-label="Clear chat">
+                <div class="zozo-header-actions">
+                    <button type="button" class="zozo-icon-btn" id="chatClearBtn" title="New chat" aria-label="Clear chat">
                         <i class="fa-regular fa-trash-can"></i>
                     </button>
-                    <button type="button" class="pcw-icon-btn" id="chatCloseBtn" title="Close chat" aria-label="Close chat">
+                    <button type="button" class="zozo-icon-btn" id="chatCloseBtn" title="Close ZOZO" aria-label="Close chat">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
-            <div class="pcw-messages" id="chatMessages" aria-live="polite"></div>
-            <div class="pcw-suggestions" id="chatSuggestions"></div>
-            <form class="pcw-input-bar" id="chatForm">
-                <input type="text" class="pcw-input" id="chatInput" placeholder="Ask about Vaibhav..." maxlength="1000" autocomplete="off" required>
-                <button type="submit" class="pcw-send-btn" id="chatSendBtn" aria-label="Send message">
-                    <i class="fa-solid fa-arrow-up"></i>
-                </button>
-            </form>
+
+            <div class="zozo-messages" id="chatMessages" aria-live="polite"></div>
+            <div class="zozo-suggestions" id="chatSuggestions"></div>
+
+            <div class="zozo-composer-wrap">
+                <form class="zozo-input-bar" id="chatForm">
+                    <input type="text" class="zozo-input" id="chatInput" placeholder="Message ZOZO..." maxlength="1000" autocomplete="off" required>
+                    <button type="submit" class="zozo-send-btn" id="chatSendBtn" aria-label="Send message">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
+                </form>
+                <div class="zozo-disclaimer">ZOZO answers only from published portfolio info.</div>
+            </div>
+        </div>
+
+        <div class="zozo-launcher">
+            <button type="button" class="zozo-greeting" id="zozoGreeting">Ask ZOZO 🤖</button>
+            <button type="button" class="zozo-fab" id="chatFab" aria-label="Chat with ZOZO AI Robot" aria-expanded="false">
+                <span class="zozo-online-ring" aria-hidden="true"></span>
+                <svg class="zozo-robot-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- Antenna -->
+                    <line x1="32" y1="6" x2="32" y2="16" stroke="#9AD85D" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="32" cy="5.5" r="4.2" fill="#9AD85D" class="zozo-antenna-ball"/>
+                    <!-- Cute side ears -->
+                    <rect x="4" y="29" width="7" height="14" rx="3.5" fill="#9AD85D"/>
+                    <rect x="53" y="29" width="7" height="14" rx="3.5" fill="#9AD85D"/>
+                    <!-- Head -->
+                    <rect x="10" y="16" width="44" height="36" rx="16" fill="#232833" stroke="#E7E7ED" stroke-width="2.2"/>
+                    <!-- Visor screen -->
+                    <rect x="16.5" y="23" width="31" height="19" rx="9.5" fill="#090b10" stroke="rgba(154,216,93,0.4)" stroke-width="1.2"/>
+                    <!-- Blinking eyes -->
+                    <ellipse cx="25.5" cy="32.5" rx="3.8" ry="4.4" fill="#9AD85D" class="zozo-eye"/>
+                    <ellipse cx="38.5" cy="32.5" rx="3.8" ry="4.4" fill="#9AD85D" class="zozo-eye"/>
+                    <!-- Eye sparkles -->
+                    <circle cx="24.2" cy="30.8" r="1.2" fill="#ffffff"/>
+                    <circle cx="37.2" cy="30.8" r="1.2" fill="#ffffff"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="20.5" cy="37.5" rx="2.4" ry="1.3" fill="#ff8fab" opacity="0.55"/>
+                    <ellipse cx="43.5" cy="37.5" rx="2.4" ry="1.3" fill="#ff8fab" opacity="0.55"/>
+                    <!-- Friendly smile -->
+                    <path d="M26 46 Q32 50.5 38 46" fill="none" stroke="#9AD85D" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <i class="fa-solid fa-xmark zozo-close-x" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 

@@ -1,8 +1,23 @@
+const fs = require('fs');
+const path = require('path');
 const { getSupabaseAdmin } = require('../config/supabase');
 const { env, decryptSecret } = require('../config/env');
 const cache = require('./cache');
 
 const PUBLIC_CACHE_TTL_MS = 60_000; // 1 min (immediately invalidated on admin edits)
+
+const DEFAULT_BOT_PUBLIC = {
+  is_enabled: true,
+  bot_name: 'ZOZO',
+  welcome_message:
+    "Hi! I'm **ZOZO**, Vaibhav's cute AI robot guide. Ask me anything about his skills, projects, experience, education, publication, or certifications!",
+  suggested_questions: [
+    'What technologies does Vaibhav know?',
+    'Tell me about his best projects',
+    'What is his work experience?',
+    'How can I contact Vaibhav?'
+  ]
+};
 
 async function getPublicPortfolio() {
   const cached = cache.get('public_portfolio');
@@ -23,7 +38,7 @@ async function getPublicPortfolio() {
       achievements: [],
       services: [],
       faqs: [],
-      chatbot: { is_enabled: false }
+      chatbot: { ...DEFAULT_BOT_PUBLIC }
     };
   }
 
@@ -129,12 +144,7 @@ async function getPublicPortfolio() {
     achievements,
     services: svcRes.data || [],
     faqs: faqRes.data || [],
-    chatbot: botRes.data || {
-      is_enabled: false,
-      bot_name: 'Portfolio Assistant',
-      welcome_message: 'Hi! Ask me about the portfolio.',
-      suggested_questions: []
-    },
+    chatbot: botRes.data || { ...DEFAULT_BOT_PUBLIC },
     fetched_at: new Date().toISOString()
   };
 
@@ -147,7 +157,21 @@ async function getInternalChatbotSettings() {
   if (cached) return cached;
 
   const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
+  if (!supabase) {
+    // Allow ZOZO to operate securely from .env before Supabase credentials are connected
+    return {
+      is_enabled: true,
+      bot_name: DEFAULT_BOT_PUBLIC.bot_name,
+      welcome_message: DEFAULT_BOT_PUBLIC.welcome_message,
+      model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+      system_instructions: '',
+      encrypted_api_key: '',
+      api_key_last4: '',
+      suggested_questions: DEFAULT_BOT_PUBLIC.suggested_questions,
+      resolved_api_key: env.GEMINI_API_KEY || '',
+      key_source: env.GEMINI_API_KEY ? 'env' : 'none'
+    };
+  }
 
   const { data, error } = await supabase
     .from('chatbot_settings')
@@ -159,13 +183,13 @@ async function getInternalChatbotSettings() {
 
   const settings = data || {
     is_enabled: true,
-    bot_name: 'Portfolio Assistant',
-    welcome_message: 'Hi! Ask me anything about my portfolio.',
+    bot_name: DEFAULT_BOT_PUBLIC.bot_name,
+    welcome_message: DEFAULT_BOT_PUBLIC.welcome_message,
     model: env.GEMINI_MODEL || 'gemini-2.5-flash',
     system_instructions: '',
     encrypted_api_key: '',
     api_key_last4: '',
-    suggested_questions: []
+    suggested_questions: DEFAULT_BOT_PUBLIC.suggested_questions
   };
 
   const resolvedApiKey =
@@ -184,14 +208,88 @@ async function getInternalChatbotSettings() {
 }
 
 /**
+ * Extracts visible text directly from views/Home.html (excluding scripts, styles,
+ * modals, and the chatbot widget itself) when Supabase isn't configured yet.
+ * Ensures ZOZO only answers from actual published website content with zero fake data.
+ */
+function buildHtmlPortfolioContext() {
+  try {
+    const htmlPath = path.join(__dirname, '..', '..', 'views', 'Home.html');
+    let html = fs.readFileSync(htmlPath, 'utf8');
+
+    // Grab body only
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    html = bodyMatch ? bodyMatch[1] : html;
+
+    // Preserve useful href links (GitHub, LinkedIn, mailto, tel, research paper) inline
+    html = html.replace(
+      /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+      (_m, href, inner) => {
+        const cleanHref = String(href || '').trim();
+        if (
+          cleanHref.startsWith('https://') ||
+          cleanHref.startsWith('mailto:') ||
+          cleanHref.startsWith('tel:')
+        ) {
+          return `${inner} (${cleanHref}) `;
+        }
+        return inner;
+      }
+    );
+
+    // Strip scripts, styles, SVGs, chat widget, and modal HTML
+    html = html
+      .replace(/<!--\s*Floating AI Portfolio Chatbot[\s\S]*?<\/div>\s*<\/div>/gi, '')
+      .replace(/<div[^>]+id=["']chatWidget["'][\s\S]*$/gi, '')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<div[^>]+aria-hidden=["']true["'][\s\S]*?<\/div>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<\/(h[1-6]|p|li|div|section|button|span)>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, ' ');
+
+    // Normalize whitespace & deduplicate consecutive identical lines
+    const seenLines = new Set();
+    const cleaned = [];
+    for (const rawLine of html.split(/\r?\n/)) {
+      const line = rawLine.replace(/\s+/g, ' ').trim();
+      if (!line || line.length < 2) continue;
+      if (line === 'V.J' || line === '−' || line === '+' || line === '✕' || line === '←' || line === '→') continue;
+      if (seenLines.has(line) && line.length < 30) continue;
+      seenLines.add(line);
+      cleaned.push(line);
+    }
+
+    return cleaned.join('\n').slice(0, 12000);
+  } catch (err) {
+    console.error('[HTML Context Error]', err.message);
+    return '';
+  }
+}
+
+/**
  * Builds a compact, accurate, up-to-date text representation of the live
- * visible portfolio stored in PostgreSQL for Gemini grounding.
+ * visible portfolio stored in PostgreSQL (or live Home.html before DB setup).
  */
 async function buildChatbotPortfolioContext() {
   const cached = cache.get('chatbot_context');
   if (cached) return cached;
 
   const data = await getPublicPortfolio();
+  if (!data.configured) {
+    const htmlContext = buildHtmlPortfolioContext();
+    if (htmlContext) cache.set('chatbot_context', htmlContext, PUBLIC_CACHE_TTL_MS);
+    return htmlContext;
+  }
+
   const lines = [];
 
   if (data.profile) {
@@ -213,7 +311,7 @@ async function buildChatbotPortfolioContext() {
     if (Array.isArray(p.languages) && p.languages.length) {
       lines.push(`Languages: ${p.languages.join(', ')}`);
     }
-    if (p.resume_url) lines.push(`Resume link available on website: Yes`);
+    if (p.resume_url) lines.push('Resume link available on website: Yes');
   }
 
   if (data.skills.length) {
@@ -324,11 +422,12 @@ async function logAudit(adminEmail, action, entity, entityId, summary) {
       summary: String(summary || '').slice(0, 240)
     });
   } catch {
-    // Non-fatal: audit log failure shouldn't break user actions
+    // Non-fatal
   }
 }
 
 module.exports = {
+  DEFAULT_BOT_PUBLIC,
   getPublicPortfolio,
   getInternalChatbotSettings,
   buildChatbotPortfolioContext,

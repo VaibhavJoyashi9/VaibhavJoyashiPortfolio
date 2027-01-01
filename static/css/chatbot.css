@@ -1,9 +1,10 @@
-/* Isolated Floating AI Chatbot Widget
- * Overrides the universal `* { background-color: var(--background); top: 0; left: 0; }`
- * rule in HomeStyle.css without touching any existing portfolio styles.
- */
-.portfolio-chat-widget,
-.portfolio-chat-widget * {
+/* =====================================================================
+ * ZOZO — Cute AI Robot Portfolio Assistant
+ * Strictly scoped to .zozo-widget so it never affects HomeStyle.css,
+ * and explicitly overrides HomeStyle.css's `* { background-color; top; left }`.
+ * ===================================================================== */
+.zozo-widget,
+.zozo-widget * {
   background-color: transparent;
   top: auto;
   left: auto;
@@ -11,75 +12,205 @@
   font-family: var(--font, "Zalando Sans SemiExpanded", sans-serif);
 }
 
-.portfolio-chat-widget {
+.zozo-widget {
   position: fixed;
   right: 24px;
   bottom: 24px;
-  z-index: 950;
+  z-index: 980;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
 }
 
-.portfolio-chat-widget.hidden {
+.zozo-widget.hidden {
   display: none !important;
 }
 
-.pcw-fab {
-  width: 56px;
-  height: 56px;
+/* Launcher Row (Greeting chip + Cute ZOZO Robot FAB) */
+.zozo-launcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zozo-greeting {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background-color: #191920;
+  border: 1px solid rgba(154, 216, 93, 0.38);
+  color: #E7E7ED;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  animation: zozoFloatSoft 3.6s ease-in-out infinite;
+}
+
+.zozo-widget.open .zozo-greeting {
+  opacity: 0;
+  transform: translateX(10px) scale(0.92);
+  pointer-events: none;
+}
+
+.zozo-fab {
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
-  border: 1px solid rgba(154, 216, 93, 0.5);
-  background-color: #9AD85D;
-  color: #000000;
-  font-size: 21px;
+  border: 2px solid rgba(154, 216, 93, 0.65);
+  background: radial-gradient(circle at 30% 25%, #232830 0%, #12141a 70%, #0b0d11 100%);
+  background-color: #14171d;
+  color: #9AD85D;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(154, 216, 93, 0.3), 0 4px 14px rgba(0, 0, 0, 0.6);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(154, 216, 93, 0.24);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+  animation: zozoFloat 3.6s ease-in-out infinite;
 }
 
-.pcw-fab i {
-  background-color: transparent;
-  color: #000000;
+.zozo-fab:hover {
+  transform: scale(1.08) translateY(-2px);
+  border-color: #9AD85D;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.72),
+    0 0 30px rgba(154, 216, 93, 0.42);
 }
 
-.pcw-fab:hover {
-  transform: scale(1.06);
-  box-shadow: 0 14px 32px rgba(154, 216, 93, 0.42);
+.zozo-fab:active {
+  transform: scale(0.96);
 }
 
-.pcw-fab .hidden {
-  display: none !important;
+.zozo-widget.open .zozo-fab {
+  animation: none;
 }
 
-.pcw-window {
+.zozo-online-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(154, 216, 93, 0.4);
+  animation: zozoPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.zozo-widget.open .zozo-online-ring {
+  opacity: 0;
+  animation: none;
+}
+
+/* Cute Robot SVG inside FAB & Header */
+.zozo-robot-svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+  overflow: visible;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.zozo-widget.open .zozo-robot-svg {
+  opacity: 0;
+  transform: scale(0.4) rotate(-25deg);
+  pointer-events: none;
+}
+
+.zozo-close-x {
+  position: absolute;
+  font-size: 22px;
+  color: #E7E7ED;
+  opacity: 0;
+  transform: scale(0.4) rotate(25deg);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.zozo-widget.open .zozo-close-x {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Cute blinking eyes & glowing antenna */
+.zozo-eye {
+  transform-origin: center;
+  animation: zozoBlink 4.2s infinite;
+}
+
+.zozo-antenna-ball {
+  animation: zozoGlow 2s ease-in-out infinite;
+}
+
+@keyframes zozoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes zozoFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes zozoPulse {
+  0% { transform: scale(1); opacity: 0.65; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes zozoBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+@keyframes zozoGlow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; filter: drop-shadow(0 0 4px #9AD85D); }
+}
+
+/* ChatGPT-like Chat Window with Smooth Open/Close */
+.zozo-window {
   position: fixed;
   right: 24px;
-  bottom: 92px;
-  width: min(380px, calc(100vw - 32px));
-  height: min(540px, calc(100vh - 130px));
-  background-color: #111116;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+  bottom: 102px;
+  width: min(410px, calc(100vw - 28px));
+  height: min(600px, calc(100vh - 134px));
+  background-color: #0e0f13;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(154, 216, 93, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform-origin: bottom right;
   opacity: 0;
-  transform: translateY(14px) scale(0.97);
+  visibility: hidden;
+  transform: translateY(22px) scale(0.88);
   pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.3s ease;
 }
 
-.portfolio-chat-widget.open .pcw-window {
+.zozo-widget.open .zozo-window {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0) scale(1);
   pointer-events: auto;
 }
 
-.pcw-header {
+/* Header */
+.zozo-header {
   padding: 14px 16px;
-  background-color: #191920;
+  background-color: #16181f;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -87,239 +218,355 @@
   gap: 10px;
 }
 
-.pcw-header-info {
+.zozo-header-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 
-.pcw-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background-color: rgba(154, 216, 93, 0.15);
-  color: #9AD85D;
+.zozo-avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background-color: rgba(154, 216, 93, 0.12);
+  border: 1px solid rgba(154, 216, 93, 0.35);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-}
-
-.pcw-title {
-  color: #E7E7ED;
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0;
-  line-height: 1.25;
-}
-
-.pcw-status {
-  color: #A3A3AD;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.pcw-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #9AD85D;
-  display: inline-block;
-}
-
-.pcw-header-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.pcw-icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: none;
-  background-color: transparent;
-  color: #A3A3AD;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pcw-icon-btn:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #E7E7ED;
-}
-
-.pcw-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background-color: #111116;
-}
-
-.pcw-msg {
-  max-width: 88%;
-  padding: 10px 13px;
-  border-radius: 14px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  word-wrap: break-word;
-}
-
-.pcw-msg.user {
-  align-self: flex-end;
-  background-color: #9AD85D;
-  color: #000000;
-  font-weight: 500;
-  border-bottom-right-radius: 4px;
-}
-
-.pcw-msg.bot {
-  align-self: flex-start;
-  background-color: #191920;
-  color: #E7E7ED;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom-left-radius: 4px;
-}
-
-.pcw-msg.error {
-  background-color: rgba(239, 68, 68, 0.14);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-}
-
-.pcw-msg.bot p + p,
-.pcw-msg.bot ul,
-.pcw-msg.bot pre {
-  margin-top: 6px;
-}
-
-.pcw-msg.bot ul {
-  padding-left: 18px;
-}
-
-.pcw-msg.bot code {
-  background-color: rgba(255, 255, 255, 0.09);
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 0.9em;
-}
-
-.pcw-msg.bot pre {
-  background-color: #070709;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 8px;
-  overflow-x: auto;
-}
-
-.pcw-msg.bot a {
-  color: #9AD85D;
-  text-decoration: underline;
-}
-
-.pcw-typing {
-  display: inline-flex;
-  gap: 4px;
-  padding: 3px 2px;
-}
-
-.pcw-typing span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #A3A3AD;
-  animation: pcwBounce 1.2s infinite ease-in-out;
-}
-.pcw-typing span:nth-child(2) { animation-delay: 0.15s; }
-.pcw-typing span:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes pcwBounce {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-  40% { transform: scale(1); opacity: 1; }
-}
-
-.pcw-suggestions {
-  padding: 0 12px 8px;
-  background-color: #111116;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.pcw-chip {
-  font-size: 11.5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background-color: #191920;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #E7E7ED;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.pcw-chip:hover {
-  border-color: #9AD85D;
-  color: #9AD85D;
-}
-
-.pcw-input-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background-color: #191920;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.pcw-input {
-  flex: 1;
-  background-color: #0b0b0e;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  padding: 9px 14px;
-  color: #E7E7ED;
-  font-size: 13px;
-  outline: none;
-}
-
-.pcw-input:focus {
-  border-color: #9AD85D;
-}
-
-.pcw-send-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background-color: #9AD85D;
-  color: #000000;
-  cursor: pointer;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.pcw-send-btn:disabled {
-  opacity: 0.45;
+.zozo-avatar-sm svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.zozo-title {
+  color: #f3f4f6;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.zozo-subtitle {
+  color: #9ca3af;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.zozo-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #9AD85D;
+  display: inline-block;
+  box-shadow: 0 0 8px rgba(154, 216, 93, 0.8);
+}
+
+.zozo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zozo-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: none;
+  background-color: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zozo-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+/* Messages (ChatGPT-style conversation rows) */
+.zozo-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: #0e0f13;
+  scroll-behavior: smooth;
+}
+
+.zozo-messages::-webkit-scrollbar {
+  width: 6px;
+}
+.zozo-messages::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.zozo-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: zozoMsgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zozo-row.user {
+  justify-content: flex-end;
+}
+
+.zozo-row.bot {
+  justify-content: flex-start;
+}
+
+.zozo-msg-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #191c24;
+  border: 1px solid rgba(154, 216, 93, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zozo-msg-avatar svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.zozo-msg {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  word-wrap: break-word;
+}
+
+.zozo-msg.user {
+  background-color: #9AD85D;
+  color: #0a0c0e;
+  font-weight: 500;
+  border-bottom-right-radius: 5px;
+}
+
+.zozo-msg.bot {
+  background-color: #191b22;
+  color: #e7e9ee;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom-left-radius: 5px;
+}
+
+.zozo-msg.error {
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.38);
+  color: #fca5a5;
+}
+
+.zozo-msg.bot p {
+  margin: 0;
+}
+
+.zozo-msg.bot p + p,
+.zozo-msg.bot ul,
+.zozo-msg.bot pre {
+  margin-top: 7px;
+}
+
+.zozo-msg.bot ul {
+  padding-left: 18px;
+}
+
+.zozo-msg.bot li + li {
+  margin-top: 3px;
+}
+
+.zozo-msg.bot strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.zozo-msg.bot code {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+
+.zozo-msg.bot pre {
+  background-color: #07080b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  padding: 9px;
+  overflow-x: auto;
+}
+
+.zozo-msg.bot a {
+  color: #9AD85D;
+  text-decoration: underline;
+}
+
+@keyframes zozoMsgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zozo-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px;
+}
+
+.zozo-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #9AD85D;
+  animation: zozoDot 1.2s infinite ease-in-out;
+}
+.zozo-typing span:nth-child(2) { animation-delay: 0.15s; }
+.zozo-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes zozoDot {
+  0%, 80%, 100% { transform: scale(0.55); opacity: 0.35; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* Suggested Chips */
+.zozo-suggestions {
+  padding: 4px 14px 10px;
+  background-color: #0e0f13;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zozo-chip {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background-color: #16181f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d6dae3;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.zozo-chip:hover {
+  border-color: #9AD85D;
+  color: #9AD85D;
+  transform: translateY(-1px);
+}
+
+/* ChatGPT-style Composer */
+.zozo-composer-wrap {
+  padding: 10px 12px 12px;
+  background-color: #16181f;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zozo-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #0b0c10;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 5px 6px 5px 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zozo-input-bar:focus-within {
+  border-color: rgba(154, 216, 93, 0.65);
+  box-shadow: 0 0 0 3px rgba(154, 216, 93, 0.12);
+}
+
+.zozo-input {
+  flex: 1;
+  background-color: transparent;
+  border: none;
+  color: #f3f4f6;
+  font-size: 13.5px;
+  outline: none;
+  padding: 6px 0;
+}
+
+.zozo-input::placeholder {
+  color: #6f7685;
+}
+
+.zozo-send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background-color: #9AD85D;
+  color: #0a0c0e;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.zozo-send-btn:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+.zozo-send-btn:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
+.zozo-disclaimer {
+  text-align: center;
+  font-size: 10.5px;
+  color: #6b7280;
+  margin-top: 7px;
+}
+
 @media (max-width: 600px) {
-  .portfolio-chat-widget {
-    right: 16px;
-    bottom: 16px;
+  .zozo-widget {
+    right: 14px;
+    bottom: 14px;
   }
-  .pcw-window {
-    right: 12px;
-    bottom: 82px;
-    width: calc(100vw - 24px);
-    height: min(70vh, 490px);
+  .zozo-greeting {
+    display: none;
+  }
+  .zozo-fab {
+    width: 58px;
+    height: 58px;
+  }
+  .zozo-robot-svg {
+    width: 42px;
+    height: 42px;
+  }
+  .zozo-window {
+    right: 10px;
+    bottom: 84px;
+    width: calc(100vw - 20px);
+    height: min(74vh, 520px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zozo-fab, .zozo-greeting, .zozo-online-ring, .zozo-eye, .zozo-antenna-ball {
+    animation: none;
   }
 }

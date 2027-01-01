@@ -238,8 +238,8 @@ CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages (cre
 CREATE TABLE IF NOT EXISTS chatbot_settings (
     id              INTEGER PRIMARY KEY CHECK (id = 1),
     is_enabled      BOOLEAN NOT NULL DEFAULT TRUE,
-    bot_name        TEXT NOT NULL DEFAULT 'Portfolio Assistant',
-    welcome_message TEXT NOT NULL DEFAULT 'Hi! Ask me anything about my skills, projects, experience, education, or certifications.',
+    bot_name        TEXT NOT NULL DEFAULT 'ZOZO',
+    welcome_message TEXT NOT NULL DEFAULT 'Hi! I''m ZOZO, your cute AI robot guide. Ask me anything about my skills, projects, experience, education, or certifications!',
     model           TEXT NOT NULL DEFAULT 'gemini-2.5-flash',
     system_instructions TEXT NOT NULL DEFAULT 'You are a concise, friendly, professional AI assistant representing the portfolio owner. Answer strictly using the verified portfolio data provided in context. Never invent projects, employers, dates, skills, or achievements. If a detail is not published in the portfolio data, politely say it is not available on the website and suggest using the contact form.',
     encrypted_api_key TEXT NOT NULL DEFAULT '',

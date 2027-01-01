@@ -15,7 +15,7 @@
 
   if (!widget || !fab || !form) return;
 
-  const ZOZO_MINI_SVG = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  const ZOZO_MINI_SVG = `<svg width="20" height="20" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <line x1="32" y1="7" x2="32" y2="16" stroke="#9AD85D" stroke-width="3" stroke-linecap="round"/>
     <circle cx="32" cy="6" r="4" fill="#9AD85D"/>
     <rect x="11" y="20" width="42" height="32" rx="14" fill="#232833" stroke="#9AD85D" stroke-width="2.5"/>

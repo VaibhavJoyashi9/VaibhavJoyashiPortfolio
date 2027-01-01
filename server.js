@@ -25,19 +25,24 @@ app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
+const staticCacheOptions = {
+  etag: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.css') || filePath.endsWith('.js') || filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (env.isProd) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    }
+  }
+};
+
 // Static assets with smart caching
 app.use(
   '/admin/assets',
-  express.static(path.join(__dirname, 'dashboard', 'public'), {
-    maxAge: env.isProd ? '7d' : 0,
-    etag: true
-  })
+  express.static(path.join(__dirname, 'dashboard', 'public'), staticCacheOptions)
 );
 app.use(
-  express.static(path.join(__dirname, 'static'), {
-    maxAge: env.isProd ? '7d' : 0,
-    etag: true
-  })
+  express.static(path.join(__dirname, 'static'), staticCacheOptions)
 );
 
 // Rate limit API endpoints

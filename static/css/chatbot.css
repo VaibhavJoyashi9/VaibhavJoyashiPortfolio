@@ -3,12 +3,21 @@
  * Strictly scoped to .zozo-widget so it never affects HomeStyle.css,
  * and explicitly overrides HomeStyle.css's `* { background-color; top; left }`.
  * ===================================================================== */
+.zozo-widget {
+  font-family: var(--font, "Zalando Sans SemiExpanded", sans-serif);
+}
+
 .zozo-widget,
 .zozo-widget * {
   background-color: transparent;
   top: auto;
   left: auto;
   box-sizing: border-box;
+}
+
+.zozo-widget button,
+.zozo-widget input,
+.zozo-widget textarea {
   font-family: var(--font, "Zalando Sans SemiExpanded", sans-serif);
 }
 

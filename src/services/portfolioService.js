@@ -239,7 +239,8 @@ function buildHtmlPortfolioContext() {
 
     // Strip scripts, styles, SVGs, chat widget, and modal HTML
     html = html
-      .replace(/<!--\s*Floating AI Portfolio Chatbot[\s\S]*?<\/div>\s*<\/div>/gi, '')
+      .replace(/<!--\s*Floating[\s\S]*$/gi, '')
+      .replace(/<div[^>]+id=["']zozoBackdrop["'][\s\S]*$/gi, '')
       .replace(/<div[^>]+id=["']chatWidget["'][\s\S]*$/gi, '')
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')

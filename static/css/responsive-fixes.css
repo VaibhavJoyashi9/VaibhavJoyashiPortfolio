@@ -1,0 +1,123 @@
+/* Lightweight, non-destructive responsiveness & overflow guardrails
+ * Preserves the exact original desktop design while making tablet & mobile rock-solid.
+ */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+section {
+  max-width: 100vw;
+}
+
+/* Keep long emails, URLs, and titles from overflowing cards on small screens */
+.ContactInfo,
+.res-title,
+.res-subtitle,
+.edu-title,
+.cer-title,
+.exp-title,
+.exp-subtitle,
+.Project-Title,
+.FinalHead {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.ContactInfo {
+  max-width: 100%;
+}
+
+.pill img {
+  flex-shrink: 0;
+}
+
+/* Smooth fluid layout on laptop heights so fixed vh never clips/overlaps sections */
+@media (max-height: 780px) and (min-width: 1025px) {
+  .About,
+  .Experience,
+  .achivement,
+  .reasearch,
+  .ExternalCertificate,
+  .contactWithMe,
+  .Faq,
+  .FinalBox {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 50px;
+  }
+
+  .AboutBox,
+  .ScoreCard,
+  .resCard,
+  .MainConnectBox,
+  .MainFaqBox,
+  .MainBoxFinal {
+    height: auto;
+  }
+}
+
+/* Extra-small phones (320px - 480px) */
+@media (max-width: 480px) {
+  .Heading {
+    font-size: clamp(26px, 8vw, 34px);
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .HeadTag {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .AboutBox,
+  .ExpBox,
+  .contactTag,
+  .AchivementTag,
+  .researchTag,
+  .certificatecTag,
+  .MainFaqBox,
+  .MainBoxFinal {
+    width: 92%;
+  }
+
+  .ActionFormButton {
+    width: 100%;
+  }
+
+  .MainBoxFinal {
+    padding: 24px 16px;
+  }
+
+  .Links {
+    width: 100%;
+  }
+
+  .buttonRes {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cert-modal-header {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cert-modal-body {
+    padding: 14px;
+  }
+
+  .cer-title,
+  .res-title,
+  .edu-title {
+    font-size: 17px;
+  }
+
+  .pill {
+    padding: 7px 14px;
+    font-size: 12px;
+    margin: 0 6px;
+  }
+}

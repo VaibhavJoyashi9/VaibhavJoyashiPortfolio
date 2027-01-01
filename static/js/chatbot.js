@@ -2,11 +2,13 @@
   'use strict';
 
   const widget = document.getElementById('chatWidget');
+  const backdrop = document.getElementById('zozoBackdrop');
   const fab = document.getElementById('chatFab');
   const closeBtn = document.getElementById('chatCloseBtn');
   const expandBtn = document.getElementById('chatExpandBtn');
   const expandIcon = document.getElementById('chatExpandIcon');
   const clearBtn = document.getElementById('chatClearBtn');
+  const watermark = document.getElementById('zozoWatermark');
   const messagesEl = document.getElementById('chatMessages');
   const suggestionsEl = document.getElementById('chatSuggestions');
   const form = document.getElementById('chatForm');
@@ -34,8 +36,6 @@
       return id;
     })();
 
-  let welcomeMessage =
-    "Hi! I'm **ZOZO**, Vaibhav's cute AI robot guide. Ask me anything about his skills, projects, experience, education, publication, or certifications!";
   let suggestedQuestions = [
     'What technologies does Vaibhav know?',
     'Tell me about his best projects',
@@ -43,8 +43,8 @@
     'How can I contact Vaibhav?'
   ];
   let history = [];
+  let hasMessages = false;
   let isBusy = false;
-  let initialized = false;
 
   function esc(str) {
     return String(str ?? '')
@@ -90,11 +90,19 @@
     return out.join('') || '<p></p>';
   }
 
+  function syncWatermark() {
+    if (!watermark) return;
+    watermark.classList.toggle('hidden', hasMessages);
+  }
+
   function scrollBottom() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
   function appendMessage(role, text, isError = false) {
+    hasMessages = true;
+    syncWatermark();
+
     const row = document.createElement('div');
     row.className = `zozo-row ${role === 'user' ? 'user' : 'bot'}`;
 
@@ -133,7 +141,7 @@
   }
 
   function renderSuggestions() {
-    if (!suggestedQuestions.length || history.length > 0) {
+    if (!suggestedQuestions.length || hasMessages) {
       suggestionsEl.innerHTML = '';
       return;
     }
@@ -145,10 +153,10 @@
 
   function resetChat() {
     history = [];
+    hasMessages = false;
     messagesEl.innerHTML = '';
-    appendMessage('bot', welcomeMessage);
+    syncWatermark();
     renderSuggestions();
-    initialized = true;
   }
 
   function toggleExpand() {
@@ -159,7 +167,7 @@
         : 'fa-solid fa-up-right-and-down-left-from-center';
     }
     if (expandBtn) {
-      expandBtn.title = isExpanded ? 'Restore window size' : 'Expand window';
+      expandBtn.title = isExpanded ? 'Restore drawer width' : 'Expand drawer';
       expandBtn.setAttribute('aria-label', expandBtn.title);
     }
   }
@@ -167,17 +175,15 @@
   function toggleChat(open) {
     const isOpen = typeof open === 'boolean' ? open : !widget.classList.contains('open');
     widget.classList.toggle('open', isOpen);
+    if (backdrop) backdrop.classList.toggle('open', isOpen);
     if (!isOpen) {
       widget.classList.remove('expanded');
       if (expandIcon) expandIcon.className = 'fa-solid fa-up-right-and-down-left-from-center';
     }
     fab.setAttribute('aria-expanded', String(isOpen));
-    if (window.innerWidth <= 640) {
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    }
+    document.body.style.overflow = isOpen ? 'hidden' : '';
     if (isOpen) {
-      if (!initialized) resetChat();
-      setTimeout(() => input.focus(), 200);
+      setTimeout(() => input.focus(), 220);
     }
   }
 
@@ -188,8 +194,8 @@
     isBusy = true;
     sendBtn.disabled = true;
     input.value = '';
-    appendMessage('user', message);
     suggestionsEl.innerHTML = '';
+    appendMessage('user', message);
     const typingEl = appendTyping();
 
     try {
@@ -206,11 +212,11 @@
       typingEl.remove();
 
       if (!res.ok || !json.success) {
-        appendMessage('bot', json.message || 'Sorry, ZOZO could not respond right now.', true);
+        appendMessage('bot', json.message || 'Oops! ZOZO could not reply right now.', true);
         return;
       }
 
-      const reply = json.reply || 'I could not find an answer on the website right now.';
+      const reply = json.reply || 'Hmm, I could not find that on the website right now!';
       appendMessage('bot', reply);
       history.push({ role: 'user', text: message });
       history.push({ role: 'model', text: reply });
@@ -225,7 +231,8 @@
     }
   }
 
-  fab.addEventListener('click', () => toggleChat());
+  fab.addEventListener('click', () => toggleChat(true));
+  if (backdrop) backdrop.addEventListener('click', () => toggleChat(false));
   if (expandBtn) expandBtn.addEventListener('click', toggleExpand);
   closeBtn.addEventListener('click', () => toggleChat(false));
   clearBtn.addEventListener('click', resetChat);
@@ -246,22 +253,21 @@
     sendMessage(input.value);
   });
 
-  // Always show ZOZO immediately so visitors see the cute robot right away
+  // Start clean with the ZOZO watermark visible
   resetChat();
 
-  // Sync live chatbot settings when Supabase portfolio loads
   window.addEventListener('portfolio:loaded', (e) => {
     const cfg = e.detail || {};
     if (cfg && cfg.is_enabled === false) {
       widget.classList.add('hidden');
+      if (backdrop) backdrop.classList.remove('open');
       return;
     }
     widget.classList.remove('hidden');
     if (cfg.bot_name) botNameEl.textContent = cfg.bot_name;
-    if (cfg.welcome_message) welcomeMessage = cfg.welcome_message;
     if (Array.isArray(cfg.suggested_questions) && cfg.suggested_questions.length) {
       suggestedQuestions = cfg.suggested_questions;
+      if (!hasMessages) renderSuggestions();
     }
-    if (history.length === 0) resetChat();
   });
 })();

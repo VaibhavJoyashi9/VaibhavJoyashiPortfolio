@@ -5,14 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./HomeStyle.css">
+    <link rel="stylesheet" href="/css/responsive-fixes.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=BBH+Bartle&family=Bebas+Neue&family=Cabin:ital,wght@0,400..700;1,400..700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Play:wght@400;700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&family=Zalando+Sans+SemiExpanded:ital,wght@0,200..900;1,200..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Zalando+Sans+SemiExpanded:ital,wght@0,200..900;1,200..900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
       <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    <link rel="stylesheet" href="/css/chatbot.css?v=zozo-4">
+    <link rel="stylesheet" href="/css/chatbot.css?v=zozo-5">
     <title>Portfolio Vaibhav Joyashi</title>
 </head>
 
@@ -778,7 +782,7 @@
                         </div>
 
                         <div class="avatar">
-                            <img src="/avtar.png" alt="Profile picture">
+                            <img src="/avtar.png" alt="Profile picture" loading="lazy" decoding="async">
                         </div>
 
                         <p class="intro-text">
@@ -987,7 +991,8 @@
             });
         })();
     </script>
-    <!-- Floating Cute ZOZO Robot AI Assistant -->
+    <!-- Floating Cute ZOZO Robot AI Assistant (Sliding Side Drawer) -->
+    <div class="zozo-backdrop" id="zozoBackdrop"></div>
     <div class="zozo-widget" id="chatWidget">
         <div class="zozo-window" role="dialog" aria-label="Chat with ZOZO AI Assistant">
             <div class="zozo-header">
@@ -1009,7 +1014,7 @@
                     </div>
                 </div>
                 <div class="zozo-header-actions">
-                    <button type="button" class="zozo-icon-btn zozo-expand-btn" id="chatExpandBtn" title="Expand window" aria-label="Expand chat window">
+                    <button type="button" class="zozo-icon-btn zozo-expand-btn" id="chatExpandBtn" title="Expand drawer" aria-label="Expand drawer">
                         <i class="fa-solid fa-up-right-and-down-left-from-center" id="chatExpandIcon"></i>
                     </button>
                     <button type="button" class="zozo-icon-btn" id="chatClearBtn" title="New chat" aria-label="Clear chat">
@@ -1021,8 +1026,25 @@
                 </div>
             </div>
 
-            <div class="zozo-messages" id="chatMessages" aria-live="polite"></div>
-            <div class="zozo-suggestions" id="chatSuggestions"></div>
+            <div class="zozo-body">
+                <div class="zozo-watermark" id="zozoWatermark" aria-hidden="true">
+                    <svg width="84" height="84" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="32" y1="6" x2="32" y2="16" stroke="#9AD85D" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="32" cy="5.5" r="4.2" fill="#9AD85D"/>
+                        <rect x="4" y="29" width="7" height="14" rx="3.5" fill="#9AD85D"/>
+                        <rect x="53" y="29" width="7" height="14" rx="3.5" fill="#9AD85D"/>
+                        <rect x="10" y="16" width="44" height="36" rx="16" fill="#232833" stroke="#9AD85D" stroke-width="2.4"/>
+                        <rect x="16.5" y="23" width="31" height="19" rx="9.5" fill="#090b10"/>
+                        <ellipse cx="25.5" cy="32.5" rx="3.8" ry="4.4" fill="#9AD85D"/>
+                        <ellipse cx="38.5" cy="32.5" rx="3.8" ry="4.4" fill="#9AD85D"/>
+                        <path d="M26 46 Q32 50.5 38 46" fill="none" stroke="#9AD85D" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                    <div class="zozo-watermark-title">ZOZO</div>
+                    <div class="zozo-watermark-sub">Ask me anything about Vaibhav's skills, projects, experience, or education!</div>
+                </div>
+                <div class="zozo-messages" id="chatMessages" aria-live="polite"></div>
+                <div class="zozo-suggestions" id="chatSuggestions"></div>
+            </div>
 
             <div class="zozo-composer-wrap">
                 <form class="zozo-input-bar" id="chatForm">
@@ -1068,8 +1090,8 @@
 
 </body>
 <script src="/script.js"></script>
-<script src="/js/chatbot.js?v=zozo-4" defer></script>
-<script src="/js/dynamic-sync.js?v=zozo-4" defer></script>
+<script src="/js/chatbot.js?v=zozo-5" defer></script>
+<script src="/js/dynamic-sync.js?v=zozo-5" defer></script>
   <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>

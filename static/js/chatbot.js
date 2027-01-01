@@ -4,6 +4,8 @@
   const widget = document.getElementById('chatWidget');
   const fab = document.getElementById('chatFab');
   const closeBtn = document.getElementById('chatCloseBtn');
+  const expandBtn = document.getElementById('chatExpandBtn');
+  const expandIcon = document.getElementById('chatExpandIcon');
   const clearBtn = document.getElementById('chatClearBtn');
   const messagesEl = document.getElementById('chatMessages');
   const suggestionsEl = document.getElementById('chatSuggestions');
@@ -149,10 +151,30 @@
     initialized = true;
   }
 
+  function toggleExpand() {
+    const isExpanded = widget.classList.toggle('expanded');
+    if (expandIcon) {
+      expandIcon.className = isExpanded
+        ? 'fa-solid fa-down-left-and-up-right-to-center'
+        : 'fa-solid fa-up-right-and-down-left-from-center';
+    }
+    if (expandBtn) {
+      expandBtn.title = isExpanded ? 'Restore window size' : 'Expand window';
+      expandBtn.setAttribute('aria-label', expandBtn.title);
+    }
+  }
+
   function toggleChat(open) {
     const isOpen = typeof open === 'boolean' ? open : !widget.classList.contains('open');
     widget.classList.toggle('open', isOpen);
+    if (!isOpen) {
+      widget.classList.remove('expanded');
+      if (expandIcon) expandIcon.className = 'fa-solid fa-up-right-and-down-left-from-center';
+    }
     fab.setAttribute('aria-expanded', String(isOpen));
+    if (window.innerWidth <= 640) {
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
     if (isOpen) {
       if (!initialized) resetChat();
       setTimeout(() => input.focus(), 200);
@@ -204,6 +226,7 @@
   }
 
   fab.addEventListener('click', () => toggleChat());
+  if (expandBtn) expandBtn.addEventListener('click', toggleExpand);
   closeBtn.addEventListener('click', () => toggleChat(false));
   clearBtn.addEventListener('click', resetChat);
 

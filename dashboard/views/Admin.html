@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Admin Dashboard</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/avtar.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Login View -->
+    <div id="loginView" class="login-screen hidden">
+        <div class="login-card">
+            <div class="login-brand">
+                <span class="brand-dot"></span>
+                <span>Portfolio Admin</span>
+            </div>
+            <h1>Sign in</h1>
+            <p class="muted">Manage your portfolio content, media, SEO, and AI assistant securely via Supabase Auth.</p>
+
+            <div id="loginAlert" class="alert alert-danger hidden"></div>
+
+            <form id="loginForm" class="stack-form">
+                <div class="field">
+                    <label for="loginEmail">Admin Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <a href="/"><i class="fa-solid fa-arrow-left"></i> Back to Public Portfolio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard App Shell -->
+    <div id="appShell" class="app-shell hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-head">
+                <a href="/" class="sidebar-brand" target="_blank" rel="noopener">
+                    <span class="brand-dot"></span>
+                    <span>Portfolio CMS</span>
+                </a>
+                <button type="button" id="sidebarClose" class="icon-btn mobile-only" aria-label="Close sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav" aria-label="Admin sections">
+                <div class="nav-group-label">Core</div>
+                <button type="button" class="side-link active" data-view="overview"><i class="fa-solid fa-chart-pie"></i> Overview</button>
+                <button type="button" class="side-link" data-view="profile"><i class="fa-regular fa-user"></i> Profile &amp; Bio</button>
+
+                <div class="nav-group-label">Portfolio Content</div>
+                <button type="button" class="side-link" data-view="projects"><i class="fa-solid fa-rocket"></i> Projects</button>
+                <button type="button" class="side-link" data-view="skills"><i class="fa-solid fa-layer-group"></i> Skills</button>
+                <button type="button" class="side-link" data-view="experiences"><i class="fa-solid fa-briefcase"></i> Experience</button>
+                <button type="button" class="side-link" data-view="education"><i class="fa-solid fa-graduation-cap"></i> Education</button>
+                <button type="button" class="side-link" data-view="publications"><i class="fa-solid fa-book-open"></i> Publications</button>
+                <button type="button" class="side-link" data-view="certifications"><i class="fa-solid fa-certificate"></i> Certs &amp; Awards</button>
+                <button type="button" class="side-link" data-view="services"><i class="fa-solid fa-wand-magic-sparkles"></i> Services</button>
+                <button type="button" class="side-link" data-view="faqs"><i class="fa-regular fa-circle-question"></i> FAQs</button>
+
+                <div class="nav-group-label">Engagement &amp; System</div>
+                <button type="button" class="side-link" data-view="messages">
+                    <i class="fa-regular fa-envelope"></i> Messages
+                    <span class="badge-count hidden" id="unreadBadge">0</span>
+                </button>
+                <button type="button" class="side-link" data-view="chatbot"><i class="fa-solid fa-robot"></i> AI Chatbot</button>
+                <button type="button" class="side-link" data-view="settings"><i class="fa-solid fa-gear"></i> Website Settings</button>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="admin-user-pill">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span id="adminEmailLabel">admin</span>
+                </div>
+                <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm btn-full">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggle" class="icon-btn mobile-only" aria-label="Open menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle">Overview</h1>
+                        <p id="pageSubtitle" class="muted small">Live portfolio summary &amp; recent updates</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <a href="/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Site
+                    </a>
+                </div>
+            </header>
+
+            <main class="content-area" id="contentArea">
+                <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Reusable Add/Edit Modal -->
+    <div id="formModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="formModalTitle">Edit Item</h2>
+                <button type="button" class="icon-btn" id="formModalClose" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="dynamicModalForm" class="modal-body"></form>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card modal-sm">
+            <div class="modal-head">
+                <h2 id="confirmTitle">Confirm Delete</h2>
+                <button type="button" class="icon-btn" id="confirmClose" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmText" class="muted">Are you sure you want to delete this item? This action cannot be undone.</p>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmOk">
+                        <i class="fa-regular fa-trash-can"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/assets/js/admin.js" defer></script>
+</body>
+
+</html>

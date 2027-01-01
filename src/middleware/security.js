@@ -1,0 +1,129 @@
+const helmet = require('helmet');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const { env } = require('../config/env');
+
+function buildHelmet() {
+  const storageOrigin = env.SUPABASE_URL
+    ? (() => {
+        try {
+          return new URL(env.SUPABASE_URL).origin;
+        } catch {
+          return '';
+        }
+      })()
+    : '';
+
+  const imgSrc = [
+    "'self'",
+    'data:',
+    'blob:',
+    'https://api.iconify.design',
+    'https://*.supabase.co'
+  ];
+  if (storageOrigin && !imgSrc.includes(storageOrigin)) imgSrc.push(storageOrigin);
+
+  return helmet({
+    crossOriginEmbedderPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        scriptSrcAttr: ["'none'"],
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://fonts.googleapis.com',
+          'https://cdnjs.cloudflare.com'
+        ],
+        fontSrc: [
+          "'self'",
+          'data:',
+          'https://fonts.gstatic.com',
+          'https://cdnjs.cloudflare.com'
+        ],
+        imgSrc,
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"]
+      }
+    }
+  });
+}
+
+function buildCors() {
+  const allowed = new Set(
+    env.APP_ORIGIN.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+
+  return cors({
+    origin(origin, callback) {
+      // Allow same-origin / server-to-server requests with no Origin header
+      if (!origin || !env.isProd || allowed.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('CORS origin not allowed'));
+    },
+    credentials: true
+  });
+}
+
+const generalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests. Please slow down.' }
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many login attempts. Please try again later.' }
+});
+
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Message limit reached. Please wait a few minutes.' }
+});
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Chat rate limit reached. Please wait a moment and try again.' }
+});
+
+function errorHandler(err, req, res, _next) {
+  if (err && err.message === 'CORS origin not allowed') {
+    return res.status(403).json({ success: false, message: 'Forbidden origin.' });
+  }
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ success: false, message: 'File exceeds maximum allowed size.' });
+  }
+  console.error('[Server Error]', err?.message || err);
+  return res.status(err?.status || 500).json({
+    success: false,
+    message: env.isProd ? 'Internal server error.' : err?.message || 'Internal server error.'
+  });
+}
+
+module.exports = {
+  buildHelmet,
+  buildCors,
+  generalLimiter,
+  authLimiter,
+  contactLimiter,
+  chatLimiter,
+  errorHandler
+};

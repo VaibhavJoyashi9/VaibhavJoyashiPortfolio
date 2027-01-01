@@ -26,9 +26,16 @@ function del(key) {
 }
 
 function clearPortfolioCache() {
-  store.delete('public_portfolio');
-  store.delete('chatbot_context');
-  store.delete('chatbot_settings_internal');
+  for (const key of Array.from(store.keys())) {
+    if (
+      key === 'public_portfolio' ||
+      key === 'chatbot_context' ||
+      key === 'chatbot_settings_internal' ||
+      key.startsWith('resume_text:')
+    ) {
+      store.delete(key);
+    }
+  }
 }
 
 module.exports = { get, set, del, clearPortfolioCache };

@@ -3,6 +3,7 @@ const path = require('path');
 const { getSupabaseAdmin } = require('../config/supabase');
 const { env, decryptSecret } = require('../config/env');
 const cache = require('./cache');
+const { getResumeText } = require('./resumeService');
 
 const PUBLIC_CACHE_TTL_MS = 60_000; // 1 min (immediately invalidated on admin edits)
 
@@ -285,10 +286,17 @@ async function buildChatbotPortfolioContext() {
   if (cached) return cached;
 
   const data = await getPublicPortfolio();
+  const resumeUrl = (data.profile && data.profile.resume_url) || '';
+  const resumeText = await getResumeText(resumeUrl);
+
   if (!data.configured) {
     const htmlContext = buildHtmlPortfolioContext();
-    if (htmlContext) cache.set('chatbot_context', htmlContext, PUBLIC_CACHE_TTL_MS);
-    return htmlContext;
+    const parts = [];
+    if (htmlContext) parts.push(`=== WEBSITE CONTENT ===\n${htmlContext}`);
+    if (resumeText) parts.push(`\n=== RESUME PDF ===\n${resumeText}`);
+    const combined = parts.join('\n').trim();
+    if (combined) cache.set('chatbot_context', combined, PUBLIC_CACHE_TTL_MS);
+    return combined;
   }
 
   const lines = [];
@@ -404,6 +412,11 @@ async function buildChatbotPortfolioContext() {
     for (const f of data.faqs) {
       lines.push(`Q: ${f.question}\nA: ${f.answer}`);
     }
+  }
+
+  if (resumeText) {
+    lines.push('\n=== RESUME PDF ===');
+    lines.push(resumeText);
   }
 
   const contextText = lines.join('\n');

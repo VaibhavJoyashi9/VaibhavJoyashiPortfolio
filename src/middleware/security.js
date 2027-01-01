@@ -18,6 +18,8 @@ function buildHelmet() {
     "'self'",
     'data:',
     'blob:',
+    'https://cdn.jsdelivr.net',
+    'https://cdn.simpleicons.org',
     'https://api.iconify.design',
     'https://*.supabase.co'
   ];

@@ -25,7 +25,7 @@
   position: fixed;
   right: 24px;
   bottom: 24px;
-  z-index: 980;
+  z-index: 1200;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -216,6 +216,8 @@
   display: flex;
   align-items: center;
   gap: 11px;
+  min-width: 0;
+  flex: 1;
 }
 
 .zozo-avatar-sm {
@@ -266,6 +268,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .zozo-icon-btn {
@@ -549,11 +552,15 @@
   }
 }
 
-/* Mobile: Comfortable full-screen chat sheet */
+/* Mobile: Comfortable full-screen chat sheet above mobile nav toggle (z-index 1002) */
 @media (max-width: 640px) {
   .zozo-widget {
     right: 16px;
     bottom: 16px;
+    z-index: 1200;
+  }
+  .zozo-widget.open .zozo-launcher {
+    display: none;
   }
   .zozo-fab {
     width: 58px;
@@ -568,24 +575,30 @@
   }
   .zozo-window,
   .zozo-widget.expanded .zozo-window {
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
     border: none;
-    z-index: 1005;
+    z-index: 1210;
     transform-origin: center bottom;
+  }
+  .zozo-header {
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  }
+  .zozo-subtitle {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
   .zozo-composer-wrap {
     padding-bottom: max(12px, env(safe-area-inset-bottom));
-  }
-  .zozo-header {
-    padding-top: max(14px, env(safe-area-inset-top));
   }
   .zozo-msg {
     max-width: 88%;

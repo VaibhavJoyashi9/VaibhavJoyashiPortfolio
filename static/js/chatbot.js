@@ -3,7 +3,6 @@
 
   const widget = document.getElementById('chatWidget');
   const fab = document.getElementById('chatFab');
-  const greeting = document.getElementById('zozoGreeting');
   const closeBtn = document.getElementById('chatCloseBtn');
   const clearBtn = document.getElementById('chatClearBtn');
   const messagesEl = document.getElementById('chatMessages');
@@ -205,7 +204,6 @@
   }
 
   fab.addEventListener('click', () => toggleChat());
-  if (greeting) greeting.addEventListener('click', () => toggleChat(true));
   closeBtn.addEventListener('click', () => toggleChat(false));
   clearBtn.addEventListener('click', resetChat);
 

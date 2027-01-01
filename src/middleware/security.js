@@ -67,14 +67,27 @@ function buildCors() {
       .filter(Boolean)
   );
 
-  return cors({
-    origin(origin, callback) {
-      if (!origin || !env.isProd || allowed.has(origin)) {
-        return callback(null, true);
+  // Use a function receiving (req, callback) so same-origin requests on Render / custom domains work cleanly
+  return cors((req, callback) => {
+    const origin = req.headers.origin;
+    if (!origin || !env.isProd || allowed.has(origin)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      const requestHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+        .split(',')[0]
+        .trim()
+        .toLowerCase();
+      if (requestHost && originHost === requestHost) {
+        return callback(null, { origin: true, credentials: true });
       }
-      return callback(new Error('CORS origin not allowed'));
-    },
-    credentials: true
+    } catch {
+      // Fall through to reject malformed origin
+    }
+
+    return callback(new Error('CORS origin not allowed'));
   });
 }
 

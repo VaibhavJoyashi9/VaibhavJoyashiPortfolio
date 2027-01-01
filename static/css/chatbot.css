@@ -40,28 +40,6 @@
 .zozo-launcher {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.zozo-greeting {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background-color: #191920;
-  border: 1px solid rgba(154, 216, 93, 0.38);
-  color: #E7E7ED;
-  font-size: 12.5px;
-  font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  animation: zozoFloatSoft 3.6s ease-in-out infinite;
-}
-
-.zozo-widget.open .zozo-greeting {
-  opacity: 0;
-  transform: translateX(10px) scale(0.92);
-  pointer-events: none;
 }
 
 .zozo-fab {
@@ -554,9 +532,6 @@
   .zozo-widget {
     right: 14px;
     bottom: 14px;
-  }
-  .zozo-greeting {
-    display: none;
   }
   .zozo-fab {
     width: 58px;
